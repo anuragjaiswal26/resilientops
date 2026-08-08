@@ -1,0 +1,40 @@
+apiVersion: apps/v1 # Which version of the Kubernetes API this object uses — apps/v1 is standard for Deployments
+kind: Deployment # The type of Kubernetes object we're creating
+metadata:
+  name: resilientops-app # Name of this Deployment, used to reference it later
+  labels:
+    app: resilientops-app # A label — used to LINK this Deployment's pods to the Service below
+spec:
+  replicas: 1 # Run exactly 1 copy (pod) of this app — keep small for a learning project
+  selector:
+    matchLabels:
+      app: resilientops-app # Tells the Deployment which pods it's responsible for managing (matches the label below)
+  template: # This section describes what EACH pod should look like
+    metadata:
+      labels:
+        app: resilientops-app # Every pod created gets this label — this is what the Service will look for
+    spec:
+      containers:
+        - name: resilientops-app # Name of the container inside the pod
+          image: 784620263962.dkr.ecr.ap-southeast-2.amazonaws.com/resilientops-app:v1 # The exact image to pull and run — this is YOUR image in ECR
+          ports:
+            - containerPort: 8000 # The port the app listens on INSIDE the container (matches EXPOSE 8000 in the Dockerfile)
+          livenessProbe: # Kubernetes will periodically check this to decide "is this container alive?"
+            httpGet:
+              path: /health # Calls YOUR /health endpoint
+              port: 8000
+            initialDelaySeconds: 5 # Wait 5s after container starts before the first check (give it time to boot)
+            periodSeconds: 10 # Check every 10 seconds
+          readinessProbe: # Kubernetes checks this to decide "is this container ready to receive traffic?"
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources: # Resource limits — prevents one pod from hogging the whole (small) node
+            requests:
+              cpu: "100m" # Guaranteed minimum: 0.1 of a CPU core
+              memory: "128Mi" # Guaranteed minimum: 128 megabytes of RAM
+            limits:
+              cpu: "250m" # Hard cap: 0.25 of a CPU core
+              memory: "256Mi" # Hard cap: 256 megabytes of RAM

@@ -1,0 +1,11 @@
+apiVersion: v1 # Core API version — Services are a core Kubernetes object
+kind: Service # The type of object
+metadata:
+  name: resilientops-app-service # Name of this Service
+spec:
+  selector:
+    app: resilientops-app # Routes traffic to any pod with this label — links to the Deployment above
+  ports:
+    - port: 80 # The port the Service itself listens on
+      targetPort: 8000 # The port it forwards to INSIDE the pod (matches containerPort above)
+  type: ClusterIP # Only reachable from WITHIN the cluster — not exposed to the internet (keeps this safe/free, no load balancer cost yet)
