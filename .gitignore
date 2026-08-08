@@ -4,3 +4,7 @@
 .terraform.lock.hcl
 *.pem
 .DS_Store
+lambda/package/
+lambda/*.zip
+__pycache__/
+*.pyc
